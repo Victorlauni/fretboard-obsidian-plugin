@@ -1,0 +1,9 @@
+{
+	"id": "guitar-fretboard",
+	"name": "Guitar Fretboard",
+	"version": "1.0.0",
+	"minAppVersion": "1.0.0",
+	"description": "Render guitar fretboard diagrams from fretboard code blocks",
+	"author": "Victor Lau",
+	"isDesktopOnly": false
+}

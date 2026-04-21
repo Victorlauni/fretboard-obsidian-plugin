@@ -1,0 +1,53 @@
+.fretboard-container {
+  --fretboard-string-color: var(--text-normal, #333);
+  --fretboard-highlight-color: var(--text-normal, #333);
+  --fretboard-root-color: #c0392b;
+  --fretboard-dot-color: var(--text-muted, #999);
+  --fretboard-text-color: var(--text-normal, #333);
+
+  overflow-x: auto;
+  margin: 0.5em 0;
+}
+
+.fretboard-error {
+  background: var(--background-modifier-error, #fdecea);
+  border: 1px solid var(--text-error, #c0392b);
+  border-radius: 4px;
+  padding: 0.5em 1em;
+  font-family: var(--font-monospace);
+  font-size: 0.875em;
+  color: var(--text-error, #c0392b);
+}
+
+.fretboard-error p {
+  margin: 0.25em 0;
+}
+
+.fretboard-highlight {
+  fill: var(--fretboard-highlight-color, #333);
+}
+
+.fretboard-open-string {
+  fill: none;
+  stroke: var(--fretboard-highlight-color, #333);
+  stroke-width: 2;
+}
+
+.fretboard-root {
+  fill: var(--fretboard-root-color, #c0392b);
+}
+
+.fretboard-highlight text,
+.fretboard-root text {
+  fill: white;
+  font-size: 11px;
+  font-family: sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.fretboard-warning {
+  font-size: 0.8em;
+  color: orange;
+  margin-top: 4px;
+}
