@@ -1,90 +1,134 @@
-# Obsidian Sample Plugin
+# Guitar Fretboard
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+An [Obsidian](https://obsidian.md) plugin that renders guitar fretboard diagrams from fenced code blocks. All diagram data lives inside the code block itself — there is no external state, so notes render identically on every device.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+Works in both **Reading View** and **Live Preview**.
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+## Features
 
-## First time developing plugins?
+- Render a fretboard grid for any range within frets 0–30
+- Highlight any string/fret cell (filled markers in the grid; hollow circles above the nut for open-string highlights)
+- Support 4–8 strings (default 6)
+- Custom tunings per diagram
+- Automatic note-name labels on highlighted cells when a tuning is defined
+- Quality-qualified chromatic interval labels (`R`, `m2`, `M2`, `m3`, `M3`, `P4`, `TT`, `P5`, `m6`, `M6`, `m7`, `M7`) when a root note is defined
+- Standard fret-position markers (dots) at frets 3, 5, 7, 9, 12, 15, 17, 19, 21, 24
+- Clear, inline error messages for invalid syntax — never silently renders a broken diagram
 
-Quick starting guide for new plugin devs:
+## Usage
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+Write a fenced code block with the language identifier `fretboard`:
 
-## Releasing new releases
+````markdown
+```fretboard
+frets: 5-8
+tune: E A D G B e
+root: A
+mark: 1:5 2:5 3:5 3:7 4:5 4:7 5:5 5:7 6:5
+```
+````
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+That renders an A minor pentatonic box at the 5th fret, with note names, intervals, and the root note visually distinguished.
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+### Directives
 
-## Adding your plugin to the community plugin list
+Each non-empty line is a `key: value` pair. Lines starting with `#` are comments. Key names are case-insensitive.
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+| Key       | Required | Description |
+|-----------|----------|-------------|
+| `frets`   | yes      | Fret range as `n-m` where `0 ≤ n < m ≤ 30` (inclusive). |
+| `strings` | no       | Number of strings, 4–8. Defaults to 6. |
+| `tune`    | no       | Space-separated open-string notes, low to high. Count must equal `strings`. |
+| `root`    | no       | Root note for interval calculation. Requires `tune` to take effect. |
+| `mark`    | no       | Space-separated `string:fret` pairs. Multiple `mark` lines are merged. |
 
-## How to use
+**Notes**
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+- String numbering follows guitar convention: `1` is the highest-pitched (thinnest) string.
+- Valid note names: `C C# Db D D# Eb E F F# Gb G G# Ab A A# Bb B` (case-insensitive).
+- `fret: 0` in a `mark` is only valid when the range starts at 0; it renders as a hollow circle above the nut.
+- Duplicate `mark` cells are deduplicated silently.
 
-## Manually installing the plugin
+### More examples
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+**Blank grid, frets 0–4:**
 
-## Improve code quality with eslint
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+````markdown
+```fretboard
+frets: 0-4
+```
+````
 
-## Funding URL
+**A major open chord:**
 
-You can include funding URLs where people who use your plugin can financially support it.
+````markdown
+```fretboard
+frets: 0-5
+tune: E A D G B e
+root: A
+mark: 1:0 2:0 3:2 4:2 5:2 6:0
+```
+````
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+**4-string bass, drop D not required:**
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+````markdown
+```fretboard
+frets: 1-5
+strings: 4
+tune: E A D G
+root: E
+mark: 4:1 3:3 2:3 1:1
+```
+````
+
+Full syntax reference: [`specs/001-fretboard-renderer/contracts/code-block-syntax.md`](specs/001-fretboard-renderer/contracts/code-block-syntax.md).
+
+## Installation
+
+### Manual
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from a release.
+2. Copy them into `<your-vault>/.obsidian/plugins/guitar-fretboard/`.
+3. Reload Obsidian and enable **Guitar Fretboard** under *Settings → Community plugins*.
+
+### From source
+
+```bash
+git clone <this-repo> <your-vault>/.obsidian/plugins/guitar-fretboard
+cd <your-vault>/.obsidian/plugins/guitar-fretboard
+npm install
+npm run build
 ```
 
-If you have multiple URLs, you can also do:
+Then enable the plugin in Obsidian.
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+## Development
+
+```bash
+npm install
+npm run dev      # watch mode — rebuilds main.js on save
+npm run build    # type-check and produce a production bundle
+npm test         # run unit tests (vitest)
+npm run lint     # eslint
 ```
 
-## API Documentation
+Source layout:
 
-See https://docs.obsidian.md
+```
+src/
+├── main.ts                  # Plugin entry (code block processor + editor extension)
+├── settings.ts              # Settings tab (no user-facing settings yet)
+└── fretboard/
+    ├── types.ts             # FretboardConfig, Highlight, ParseResult
+    ├── parser.ts            # Code block parser
+    ├── music.ts             # Note/interval math
+    ├── renderer.ts          # SVG renderer
+    └── live-preview.ts      # CodeMirror 6 Live Preview extension
+```
+
+Requires Node.js 18+.
+
+## License
+
+0-BSD — see [LICENSE](LICENSE).
